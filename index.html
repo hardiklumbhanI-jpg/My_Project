@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURUM — Future of Luxury Jewellery</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@200;300;400;500&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --gold: #D4AF37;
+    --gold-light: #F0D060;
+    --gold-dim: #8B7322;
+    --obsidian: #0A0A0B;
+    --charcoal: #141416;
+    --charcoal-mid: #1C1C1F;
+    --charcoal-light: #252528;
+    --smoke: #3A3A3E;
+    --text-muted: #7A7A82;
+    --text-mid: #B0B0B8;
+    --text-bright: #E8E8F0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: auto; }
+
+  body {
+    background-color: var(--obsidian);
+    color: var(--text-bright);
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  #cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s, height 0.3s, border-color 0.3s, opacity 0.3s;
+    mix-blend-mode: screen;
+  }
+  #cursor-dot {
+    position: fixed;
+    width: 5px; height: 5px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 8px var(--gold);
+  }
+  body:hover #cursor-ring { opacity: 1; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--obsidian); }
+  ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 2px; }
+
+  /* TYPOGRAPHY */
+  .font-display { font-family: 'Cinzel', serif; }
+  .font-serif { font-family: 'Cormorant Garamond', serif; }
+
+  /* GOLD GRADIENT TEXT */
+  .gold-text {
+    background: linear-gradient(135deg, #D4AF37 0%, #F0D060 40%, #D4AF37 60%, #A07828 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* GLASSMORPHISM */
+  .glass {
+    background: rgba(20, 20, 22, 0.65);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(212, 175, 55, 0.18);
+  }
+
+  .glass-card {
+    background: rgba(25, 25, 28, 0.72);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(212, 175, 55, 0.15);
+    transition: border-color 0.4s, transform 0.4s, box-shadow 0.4s;
+  }
+  .glass-card:hover {
+    border-color: rgba(212, 175, 55, 0.5);
+    box-shadow: 0 0 40px rgba(212, 175, 55, 0.1), 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  /* NAV */
+  #navbar {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 1000;
+    transition: padding 0.5s, background 0.5s;
+    padding: 28px 48px;
+  }
+  #navbar.scrolled {
+    padding: 16px 48px;
+    background: rgba(10,10,11,0.85);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border-bottom: 1px solid rgba(212,175,55,0.1);
+  }
+
+  /* HERO */
+  .hero-bg {
+    background: radial-gradient(ellipse at 70% 50%, rgba(212,175,55,0.04) 0%, transparent 60%),
+                radial-gradient(ellipse at 30% 80%, rgba(212,175,55,0.03) 0%, transparent 50%),
+                var(--obsidian);
+  }
+
+  /* GEOMETRIC GRID */
+  .geo-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(212,175,55,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(212,175,55,0.06) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+  }
+
+  /* HERO IMAGE FRAME */
+  .hero-frame {
+    position: relative;
+    border-radius: 4px;
+  }
+  .hero-frame::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    background: linear-gradient(135deg, rgba(212,175,55,0.6), transparent 40%, rgba(212,175,55,0.3) 60%, transparent);
+    border-radius: 6px;
+    z-index: 0;
+  }
+  .hero-frame::after {
+    content: '';
+    position: absolute;
+    inset: -20px;
+    background: radial-gradient(ellipse, rgba(212,175,55,0.12) 0%, transparent 70%);
+    z-index: -1;
+  }
+
+  /* CTA BUTTON */
+  .cta-btn {
+    position: relative;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 16px 40px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: color 0.4s, box-shadow 0.4s;
+    overflow: hidden;
+  }
+  .cta-btn::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--gold);
+    transform: translateX(-101%);
+    transition: transform 0.5s cubic-bezier(0.77,0,0.175,1);
+    z-index: 0;
+  }
+  .cta-btn:hover::before { transform: translateX(0); }
+  .cta-btn:hover { color: var(--obsidian); box-shadow: 0 0 40px rgba(212,175,55,0.3); }
+  .cta-btn span { position: relative; z-index: 1; }
+
+  /* GOLD DIVIDER */
+  .gold-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0.4;
+  }
+
+  /* GALLERY CARDS */
+  .jewel-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 2px;
+    cursor: none;
+  }
+  .jewel-card img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    display: block;
+  }
+  .jewel-card:hover img { transform: scale(1.08); }
+
+  .jewel-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(10,10,11,0.9) 0%, rgba(10,10,11,0.1) 50%, transparent 100%);
+    opacity: 0;
+    transition: opacity 0.5s;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 24px;
+  }
+  .jewel-card:hover .jewel-overlay { opacity: 1; }
+
+  .laser-line {
+    position: absolute; top: 0; left: -100%;
+    width: 60%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    transition: left 0.6s cubic-bezier(0.77,0,0.175,1);
+    box-shadow: 0 0 8px var(--gold);
+  }
+  .jewel-card:hover .laser-line { left: 150%; }
+
+  .laser-vert {
+    position: absolute; top: -100%; right: 0;
+    height: 60%; width: 1px;
+    background: linear-gradient(180deg, transparent, var(--gold), transparent);
+    transition: top 0.6s 0.15s cubic-bezier(0.77,0,0.175,1);
+    box-shadow: 0 0 8px var(--gold);
+  }
+  .jewel-card:hover .laser-vert { top: 150%; }
+
+  /* GOLD BADGE */
+  .gold-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid rgba(212,175,55,0.4);
+    padding: 4px 10px;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-family: 'Inter', sans-serif;
+    background: rgba(212,175,55,0.06);
+  }
+
+  /* CUSTOMIZER */
+  .metal-btn {
+    padding: 12px 24px;
+    border: 1px solid rgba(212,175,55,0.3);
+    background: transparent;
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: all 0.4s;
+    color: var(--text-muted);
+  }
+  .metal-btn.active, .metal-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(212,175,55,0.08);
+    box-shadow: 0 0 20px rgba(212,175,55,0.12);
+  }
+
+  .customizer-tint {
+    position: absolute; inset: 0;
+    border-radius: 2px;
+    opacity: 0;
+    transition: opacity 0.8s, background 0.8s;
+    mix-blend-mode: color;
+  }
+
+  /* MARQUEE */
+  .marquee-track {
+    display: flex; gap: 32px;
+    animation: marquee-scroll 32s linear infinite;
+    will-change: transform;
+  }
+  .marquee-track:hover { animation-play-state: paused; }
+  @keyframes marquee-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .marquee-wrapper { overflow: hidden; }
+
+  /* TESTIMONIAL CARD */
+  .test-card {
+    min-width: 340px;
+    padding: 28px;
+    border: 1px solid rgba(212,175,55,0.12);
+    background: rgba(20,20,22,0.6);
+    backdrop-filter: blur(16px);
+  }
+  .stars { color: var(--gold); letter-spacing: 3px; font-size: 0.7rem; }
+
+  /* INSTAGRAM MARQUEE */
+  .insta-track {
+    display: flex; gap: 16px;
+    animation: marquee-scroll 24s linear infinite reverse;
+  }
+  .insta-card {
+    min-width: 200px; height: 200px;
+    overflow: hidden;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .insta-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s; }
+  .insta-card:hover img { transform: scale(1.1); }
+
+  /* NEWSLETTER */
+  .glow-input {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(212,175,55,0.2);
+    color: var(--text-bright);
+    padding: 16px 24px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 300;
+    outline: none;
+    transition: border-color 0.4s, box-shadow 0.4s;
+    width: 100%;
+    cursor: none;
+  }
+  .glow-input:focus {
+    border-color: rgba(212,175,55,0.6);
+    box-shadow: 0 0 20px rgba(212,175,55,0.08);
+  }
+  .glow-input::placeholder { color: var(--text-muted); }
+
+  /* SECTION FADE */
+  .reveal { opacity: 0; transform: translateY(40px); }
+
+  /* HERO SPLIT TEXT */
+  .split-char { display: inline-block; }
+
+  /* SCROLLING NUMBER */
+  .stat-num { font-family: 'Cormorant Garamond', serif; font-weight: 300; }
+
+  /* ACCENT DOT */
+  .accent-dot::before {
+    content: '';
+    display: inline-block;
+    width: 5px; height: 5px;
+    background: var(--gold);
+    border-radius: 50%;
+    margin-right: 12px;
+    box-shadow: 0 0 6px var(--gold);
+    vertical-align: middle;
+  }
+
+  /* CORNER BRACKETS */
+  .bracket-tl::before, .bracket-tl::after,
+  .bracket-br::before, .bracket-br::after {
+    content: '';
+    position: absolute;
+    width: 20px; height: 20px;
+    border-color: rgba(212,175,55,0.5);
+    border-style: solid;
+  }
+  .bracket-tl::before { top: 0; left: 0; border-width: 1px 0 0 1px; }
+  .bracket-tl::after { top: 0; right: 0; border-width: 1px 1px 0 0; }
+  .bracket-br::before { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
+  .bracket-br::after { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+
+  @media (max-width: 768px) {
+    #navbar { padding: 20px 24px; }
+    #navbar.scrolled { padding: 14px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div id="cursor-ring"></div>
+<div id="cursor-dot"></div>
+
+<!-- ═══════════════════════════════════════════ NAVBAR ═══ -->
+<nav id="navbar">
+  <div class="max-w-screen-xl mx-auto flex items-center justify-between">
+    <!-- Logo -->
+    <div class="flex items-center gap-4">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <polygon points="14,1 27,7.5 27,20.5 14,27 1,20.5 1,7.5" stroke="#D4AF37" stroke-width="1" fill="none"/>
+        <polygon points="14,6 22,10.5 22,19.5 14,24 6,19.5 6,10.5" stroke="#D4AF37" stroke-width="0.5" fill="rgba(212,175,55,0.06)"/>
+        <circle cx="14" cy="14" r="2" fill="#D4AF37"/>
+      </svg>
+      <span class="font-display text-xl tracking-[0.3em] gold-text font-semibold">AURUM</span>
+    </div>
+
+    <!-- Nav Links -->
+    <div class="hidden md:flex items-center gap-10">
+      <a href="#gallery" class="text-xs tracking-[0.2em] uppercase text-[var(--text-muted)] hover:text-[var(--gold)] transition-colors duration-300 font-medium">Collections</a>
+      <a href="#customizer" class="text-xs tracking-[0.2em] uppercase text-[var(--text-muted)] hover:text-[var(--gold)] transition-colors duration-300 font-medium">Atelier</a>
+      <a href="#testimonials" class="text-xs tracking-[0.2em] uppercase text-[var(--text-muted)] hover:text-[var(--gold)] transition-colors duration-300 font-medium">Heritage</a>
+      <a href="#footer" class="text-xs tracking-[0.2em] uppercase text-[var(--text-muted)] hover:text-[var(--gold)] transition-colors duration-300 font-medium">Contact</a>
+    </div>
+
+    <!-- Icons -->
+    <div class="flex items-center gap-6">
+      <button class="text-[var(--text-muted)] hover:text-[var(--gold)] transition-colors cursor-none">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+        </svg>
+      </button>
+      <button class="text-[var(--text-muted)] hover:text-[var(--gold)] transition-colors cursor-none">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+      </button>
+      <button class="relative text-[var(--text-muted)] hover:text-[var(--gold)] transition-colors cursor-none">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+        <span class="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-[var(--gold)] text-[var(--obsidian)] text-[8px] font-bold flex items-center justify-center">2</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════ HERO ═══ -->
+<section class="hero-bg min-h-screen flex items-center relative overflow-hidden" style="padding-top: 100px;">
+  <div class="geo-grid"></div>
+
+  <!-- Ambient Glow Orbs -->
+  <div class="absolute top-1/3 left-1/4 w-96 h-96 rounded-full" style="background: radial-gradient(circle, rgba(212,175,55,0.06) 0%, transparent 70%); filter: blur(40px); pointer-events:none;"></div>
+  <div class="absolute bottom-1/4 right-1/3 w-64 h-64 rounded-full" style="background: radial-gradient(circle, rgba(212,175,55,0.04) 0%, transparent 70%); filter: blur(60px); pointer-events:none;"></div>
+
+  <div class="max-w-screen-xl mx-auto px-6 md:px-12 w-full grid md:grid-cols-2 gap-16 items-center relative z-10">
+    <!-- LEFT: Typography -->
+    <div class="space-y-8">
+      <div id="hero-eyebrow" class="gold-badge">
+        <span style="width:5px;height:5px;background:var(--gold);border-radius:50%;box-shadow:0 0 6px var(--gold);display:inline-block;"></span>
+        Est. 2008 · Swiss Atelier
+      </div>
+
+      <h1 id="hero-title" class="font-display font-semibold leading-tight" style="font-size: clamp(2.8rem, 6vw, 5.2rem);">
+        <span class="block text-[var(--text-bright)]">Future of</span>
+        <span class="block gold-text">Luxury.</span>
+        <span class="block text-[var(--text-bright)]">Perfected</span>
+        <span class="block" style="color: var(--text-muted);">by Tech.</span>
+      </h1>
+
+      <p id="hero-sub" class="font-serif text-[var(--text-muted)] leading-relaxed" style="font-size: 1.15rem; max-width: 400px; font-style: italic;">
+        Where quantum-precision craftsmanship meets heirloom eternity. Every facet calculated. Every moment immortalised.
+      </p>
+
+      <div id="hero-cta" class="flex items-center gap-6 pt-4">
+        <button class="cta-btn"><span>Explore Elite Pieces</span></button>
+        <a href="#gallery" class="flex items-center gap-3 text-xs tracking-[0.2em] uppercase text-[var(--text-muted)] hover:text-[var(--gold)] transition-colors cursor-none group">
+          <span class="w-8 h-px bg-[var(--text-muted)] group-hover:bg-[var(--gold)] group-hover:w-12 transition-all duration-300"></span>
+          View All
+        </a>
+      </div>
+
+      <!-- Stats -->
+      <div id="hero-stats" class="flex gap-10 pt-6 border-t border-[rgba(212,175,55,0.12)]">
+        <div>
+          <div class="stat-num text-3xl gold-text">2,400+</div>
+          <div class="text-[10px] tracking-[0.15em] uppercase text-[var(--text-muted)] mt-1">Unique Pieces</div>
+        </div>
+        <div class="w-px bg-[rgba(212,175,55,0.12)]"></div>
+        <div>
+          <div class="stat-num text-3xl gold-text">48</div>
+          <div class="text-[10px] tracking-[0.15em] uppercase text-[var(--text-muted)] mt-1">Countries Served</div>
+        </div>
+        <div class="w-px bg-[rgba(212,175,55,0.12)]"></div>
+        <div>
+          <div class="stat-num text-3xl gold-text">99.8%</div>
+          <div class="text-[10px] tracking-[0.15em] uppercase text-[var(--text-muted)] mt-1">Purity Certified</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Hero Jewel Showcase -->
+    <div id="hero-image" class="relative flex justify-center items-center">
+      <!-- Corner tick marks -->
+      <div class="absolute inset-0 pointer-events-none" style="border: 1px solid rgba(212,175,55,0.1); border-radius: 4px;">
+        <div style="position:absolute;top:0;left:0;width:24px;height:24px;border-top:1px solid var(--gold);border-left:1px solid var(--gold);"></div>
+        <div style="position:absolute;top:0;right:0;width:24px;height:24px;border-top:1px solid var(--gold);border-right:1px solid var(--gold);"></div>
+        <div style="position:absolute;bottom:0;left:0;width:24px;height:24px;border-bottom:1px solid var(--gold);border-left:1px solid var(--gold);"></div>
+        <div style="position:absolute;bottom:0;right:0;width:24px;height:24px;border-bottom:1px solid var(--gold);border-right:1px solid var(--gold);"></div>
+      </div>
+
+      <div class="hero-frame relative z-10" style="width: 90%; max-width: 480px;">
+        <img src="https://images.unsplash.com/photo-1617038260897-41a1f14a8ca0?w=900&q=90&fit=crop"
+             alt="Premium Diamond Ring"
+             class="relative z-10 rounded-sm w-full"
+             style="height: 580px; object-fit: cover;">
+
+        <!-- Floating badge -->
+        <div class="absolute bottom-6 left-6 z-20 glass p-4 rounded-sm" style="min-width: 170px;">
+          <div class="text-[9px] tracking-[0.2em] uppercase text-[var(--gold)] mb-1">Featured Piece</div>
+          <div class="font-display text-sm text-[var(--text-bright)]">Solaris Diamond</div>
+          <div class="font-serif italic text-[var(--text-muted)] text-xs mt-1">4.2 ct · VS1 Clarity · Platinum</div>
+          <div class="text-[var(--gold)] font-display text-base mt-2">$94,800</div>
+        </div>
+
+        <!-- Scan line animation -->
+        <div id="hero-scan" style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(212,175,55,0.6),transparent);box-shadow:0 0 10px rgba(212,175,55,0.4);z-index:20;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3">
+    <div class="text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)]">Scroll</div>
+    <div style="width:1px;height:50px;background:linear-gradient(180deg,rgba(212,175,55,0.6),transparent);"></div>
+  </div>
+</section>
+
+<!-- Gold line -->
+<div class="gold-line"></div>
+
+<!-- ═══════════════════════════════════════════ BRAND BAR ═══ -->
+<section class="py-10 bg-[var(--charcoal)]">
+  <div class="max-w-screen-xl mx-auto px-6 flex flex-wrap justify-center md:justify-between items-center gap-8">
+    <div class="text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)]">Certified by</div>
+    <div class="text-[11px] tracking-[0.25em] uppercase text-[var(--text-muted)] hover:text-[var(--gold)] transition-colors">GIA Graded</div>
+    <div class="w-px h-4 bg-[rgba(212,175,55,0.2)] hidden md:block"></div>
+    <div class="text-[11px] tracking-[0.25em] uppercase text-[var(--text-muted)] hover:text-[var(--gold)] transition-colors">ISO 9001 Certified</div>
+    <div class="w-px h-4 bg-[rgba(212,175,55,0.2)] hidden md:block"></div>
+    <div class="text-[11px] tracking-[0.25em] uppercase text-[var(--text-muted)] hover:text-[var(--gold)] transition-colors">Responsible Jewellery Council</div>
+    <div class="w-px h-4 bg-[rgba(212,175,55,0.2)] hidden md:block"></div>
+    <div class="text-[11px] tracking-[0.25em] uppercase text-[var(--text-muted)] hover:text-[var(--gold)] transition-colors">Kimberley Process</div>
+    <div class="w-px h-4 bg-[rgba(212,175,55,0.2)] hidden md:block"></div>
+    <div class="text-[11px] tracking-[0.25em] uppercase text-[var(--text-muted)] hover:text-[var(--gold)] transition-colors">Swiss Hallmark Guarantee</div>
+  </div>
+</section>
+
+<!-- Gold line -->
+<div class="gold-line"></div>
+
+<!-- ═══════════════════════════════════════════ GALLERY ═══ -->
+<section id="gallery" class="py-28 bg-[var(--obsidian)]">
+  <div class="max-w-screen-xl mx-auto px-6">
+    <!-- Header -->
+    <div class="reveal mb-16 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div>
+        <div class="gold-badge mb-4">Fine Collections · 2025</div>
+        <h2 class="font-display text-4xl md:text-5xl text-[var(--text-bright)]">
+          Immersive<br><span class="gold-text">Jewellery</span> Gallery
+        </h2>
+      </div>
+      <p class="font-serif italic text-[var(--text-muted)] max-w-xs" style="font-size:1.1rem;">
+        Each piece is a singular expression of mastery — forged in precious metal, set with conflict-free diamonds.
+      </p>
+    </div>
+
+    <!-- DYNAMIC GRID -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 auto-rows-auto" id="gallery-grid">
+
+      <!-- Large card - ring -->
+      <div class="jewel-card reveal col-span-2 row-span-2 glass-card" style="height:520px;">
+        <div class="laser-line"></div>
+        <div class="laser-vert"></div>
+        <img src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=800&q=90&fit=crop" alt="Diamond Engagement Ring">
+        <div class="jewel-overlay">
+          <div class="gold-badge mb-2">Engagement Collection</div>
+          <h3 class="font-display text-lg text-[var(--text-bright)]">Celestia Solitaire</h3>
+          <div class="flex gap-4 mt-2 text-[10px] tracking-[0.15em] uppercase">
+            <span class="text-[var(--gold)]">3.8 ct Diamond</span>
+            <span class="text-[var(--text-muted)]">·</span>
+            <span class="text-[var(--text-muted)]">Platinum 950</span>
+          </div>
+          <div class="font-display text-xl mt-3 gold-text">$78,400</div>
+        </div>
+      </div>
+
+      <!-- Small - necklace -->
+      <div class="jewel-card reveal glass-card" style="height:250px;">
+        <div class="laser-line"></div>
+        <div class="laser-vert"></div>
+        <img src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&q=90&fit=crop" alt="Gold Necklace">
+        <div class="jewel-overlay">
+          <div class="text-[9px] tracking-[0.15em] uppercase text-[var(--gold)]">24K Gold</div>
+          <h3 class="font-display text-sm text-[var(--text-bright)]">Radiance Chain</h3>
+          <div class="font-display text-sm mt-1 gold-text">$12,200</div>
+        </div>
+      </div>
+
+      <!-- Small - bracelet -->
+      <div class="jewel-card reveal glass-card" style="height:250px;">
+        <div class="laser-line"></div>
+        <div class="laser-vert"></div>
+        <img src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=600&q=90&fit=crop" alt="Diamond Bracelet">
+        <div class="jewel-overlay">
+          <div class="text-[9px] tracking-[0.15em] uppercase text-[var(--gold)]">2.1 ct Total</div>
+          <h3 class="font-display text-sm text-[var(--text-bright)]">Tennis Brillante</h3>
+          <div class="font-display text-sm mt-1 gold-text">$34,900</div>
+        </div>
+      </div>
+
+      <!-- Small - earrings -->
+      <div class="jewel-card reveal glass-card" style="height:250px;">
+        <div class="laser-line"></div>
+        <div class="laser-vert"></div>
+        <img src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=600&q=90&fit=crop" alt="Diamond Earrings">
+        <div class="jewel-overlay">
+          <div class="text-[9px] tracking-[0.15em] uppercase text-[var(--gold)]">18K Rose Gold</div>
+          <h3 class="font-display text-sm text-[var(--text-bright)]">Aurora Drop</h3>
+          <div class="font-display text-sm mt-1 gold-text">$18,750</div>
+        </div>
+      </div>
+
+      <!-- Small - ring2 -->
+      <div class="jewel-card reveal glass-card" style="height:250px;">
+        <div class="laser-line"></div>
+        <div class="laser-vert"></div>
+        <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=600&q=90&fit=crop" alt="Sapphire Ring">
+        <div class="jewel-overlay">
+          <div class="text-[9px] tracking-[0.15em] uppercase text-[var(--gold)]">Ceylon Sapphire</div>
+          <h3 class="font-display text-sm text-[var(--text-bright)]">Ocean Royale</h3>
+          <div class="font-display text-sm mt-1 gold-text">$29,500</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Second row -->
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mt-4">
+
+      <div class="jewel-card reveal glass-card" style="height:340px;">
+        <div class="laser-line"></div><div class="laser-vert"></div>
+        <img src="https://images.unsplash.com/photo-1506630448388-4e683c67ddb0?w=700&q=90&fit=crop" alt="Pearl Necklace">
+        <div class="jewel-overlay">
+          <div class="text-[9px] tracking-[0.15em] uppercase text-[var(--gold)]">South Sea Pearls</div>
+          <h3 class="font-display text-base text-[var(--text-bright)]">Luna Strand</h3>
+          <div class="font-display text-sm mt-1 gold-text">$22,400</div>
+        </div>
+      </div>
+
+      <div class="jewel-card reveal glass-card col-span-1 md:col-span-1" style="height:340px;">
+        <div class="laser-line"></div><div class="laser-vert"></div>
+        <img src="https://images.unsplash.com/photo-1573408301185-9519f94816b4?w=700&q=90&fit=crop" alt="Luxury Watch Jewel">
+        <div class="jewel-overlay">
+          <div class="text-[9px] tracking-[0.15em] uppercase text-[var(--gold)]">Haute Horlogerie</div>
+          <h3 class="font-display text-base text-[var(--text-bright)]">Tempus Eternis</h3>
+          <div class="font-display text-sm mt-1 gold-text">$148,000</div>
+        </div>
+      </div>
+
+      <div class="jewel-card reveal glass-card" style="height:340px;">
+        <div class="laser-line"></div><div class="laser-vert"></div>
+        <img src="https://images.unsplash.com/photo-1596944924616-7b38e7cfac36?w=700&q=90&fit=crop" alt="Emerald Ring">
+        <div class="jewel-overlay">
+          <div class="text-[9px] tracking-[0.15em] uppercase text-[var(--gold)]">Colombian Emerald</div>
+          <h3 class="font-display text-base text-[var(--text-bright)]">Verdana Prestige</h3>
+          <div class="font-display text-sm mt-1 gold-text">$54,200</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Gold line -->
+<div class="gold-line"></div>
+
+<!-- ═══════════════════════════════════════════ CUSTOMIZER ═══ -->
+<section id="customizer" class="py-28" style="background: var(--charcoal);">
+  <div class="max-w-screen-xl mx-auto px-6">
+    <div class="grid md:grid-cols-2 gap-16 items-center">
+
+      <!-- Left: Visual -->
+      <div class="reveal relative" style="perspective: 1000px;">
+        <div id="customizer-frame" class="relative rounded-sm overflow-hidden glass-card" style="height: 540px;">
+          <img src="https://images.unsplash.com/photo-1543294001-f7cd5d7fb516?w=800&q=90&fit=crop"
+               alt="Customizable Ring"
+               class="w-full h-full object-cover">
+          <!-- Color tint overlay -->
+          <div id="metal-tint" class="customizer-tint"></div>
+          <!-- UI overlays -->
+          <div class="absolute top-5 left-5 glass p-3 rounded-sm">
+            <div class="text-[9px] tracking-[0.2em] uppercase text-[var(--gold)]">Active Metal</div>
+            <div id="metal-label" class="font-display text-sm text-[var(--text-bright)] mt-1">Platinum 950</div>
+          </div>
+          <div class="absolute top-5 right-5 glass p-3 rounded-sm">
+            <div class="text-[9px] tracking-[0.2em] uppercase text-[var(--text-muted)]">Purity</div>
+            <div id="metal-purity" class="font-display text-sm gold-text mt-1">99.5%</div>
+          </div>
+          <!-- Crosshair reticle -->
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;">
+            <div style="width:60px;height:60px;border:1px solid rgba(212,175,55,0.3);border-radius:50%;position:relative;">
+              <div style="position:absolute;top:50%;left:-20px;right:-20px;height:1px;background:rgba(212,175,55,0.2);transform:translateY(-50%);"></div>
+              <div style="position:absolute;left:50%;top:-20px;bottom:-20px;width:1px;background:rgba(212,175,55,0.2);transform:translateX(-50%);"></div>
+            </div>
+          </div>
+          <!-- Laser lines on frame -->
+          <div class="laser-line" style="top:33%;"></div>
+          <div class="laser-vert" style="right:33%;"></div>
+        </div>
+      </div>
+
+      <!-- Right: Controls -->
+      <div class="reveal space-y-10">
+        <div>
+          <div class="gold-badge mb-4">Atelier Configurator</div>
+          <h2 class="font-display text-4xl md:text-5xl text-[var(--text-bright)]">
+            Design Your<br><span class="gold-text">Signature</span> Piece
+          </h2>
+          <p class="font-serif italic text-[var(--text-muted)] mt-4" style="font-size:1.1rem;">
+            Select your metal of choice and witness the transformation in real time. Every alloy chosen, every detail refined.
+          </p>
+        </div>
+
+        <!-- Metal Selector -->
+        <div>
+          <div class="text-[9px] tracking-[0.25em] uppercase text-[var(--text-muted)] mb-4 accent-dot">Select Metal</div>
+          <div class="flex flex-wrap gap-3">
+            <button class="metal-btn active" onclick="setMetal(this,'Platinum 950','99.5%','rgba(200,210,220,0.25)')">Platinum</button>
+            <button class="metal-btn" onclick="setMetal(this,'18K Rose Gold','75.0%','rgba(180,90,70,0.3)')">18K Rose Gold</button>
+            <button class="metal-btn" onclick="setMetal(this,'24K Yellow Gold','99.9%','rgba(212,175,37,0.3)')">24K Yellow Gold</button>
+            <button class="metal-btn" onclick="setMetal(this,'White Gold 18K','75.0%','rgba(220,225,235,0.25)')">White Gold</button>
+          </div>
+        </div>
+
+        <!-- Diamond options -->
+        <div>
+          <div class="text-[9px] tracking-[0.25em] uppercase text-[var(--text-muted)] mb-4 accent-dot">Diamond Cut</div>
+          <div class="flex flex-wrap gap-3">
+            <button class="metal-btn active text-[var(--gold)]">Round Brilliant</button>
+            <button class="metal-btn">Princess Cut</button>
+            <button class="metal-btn">Oval Halo</button>
+            <button class="metal-btn">Emerald Cut</button>
+          </div>
+        </div>
+
+        <!-- Spec table -->
+        <div class="glass p-6 rounded-sm space-y-4">
+          <div class="flex justify-between text-sm">
+            <span class="text-[var(--text-muted)] text-xs tracking-[0.1em] uppercase">Setting Type</span>
+            <span class="font-display text-xs text-[var(--text-bright)]">Prong · 6-Claw</span>
+          </div>
+          <div class="gold-line"></div>
+          <div class="flex justify-between text-sm">
+            <span class="text-[var(--text-muted)] text-xs tracking-[0.1em] uppercase">Centre Stone</span>
+            <span class="font-display text-xs text-[var(--text-bright)]">1.5 ct · VS1 · G Color</span>
+          </div>
+          <div class="gold-line"></div>
+          <div class="flex justify-between text-sm">
+            <span class="text-[var(--text-muted)] text-xs tracking-[0.1em] uppercase">Est. Delivery</span>
+            <span class="font-display text-xs text-[var(--gold)]">8–12 Weeks · Worldwide</span>
+          </div>
+          <div class="gold-line"></div>
+          <div class="flex justify-between items-center">
+            <span class="text-[var(--text-muted)] text-xs tracking-[0.1em] uppercase">Starting Price</span>
+            <span class="font-display text-xl gold-text">$38,500</span>
+          </div>
+        </div>
+
+        <button class="cta-btn w-full text-center"><span>Request Bespoke Commission</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Gold line -->
+<div class="gold-line"></div>
+
+<!-- ═══════════════════════════════════════════ FEATURED COLLECTION ═══ -->
+<section class="py-28 bg-[var(--obsidian)]">
+  <div class="max-w-screen-xl mx-auto px-6">
+    <div class="reveal text-center mb-16">
+      <div class="gold-badge mx-auto inline-block mb-4">Signature Series · 2025</div>
+      <h2 class="font-display text-4xl md:text-5xl text-[var(--text-bright)]">The <span class="gold-text">Eclipse</span> Collection</h2>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="reveal glass-card p-0 overflow-hidden rounded-sm">
+        <div class="jewel-card" style="height:300px;">
+          <div class="laser-line"></div>
+          <img src="https://images.unsplash.com/photo-1602173574767-37ac01994b2a?w=700&q=90&fit=crop" alt="Eclipse Ring">
+          <div class="jewel-overlay">
+            <h3 class="font-display text-base">Eclipse I · Ring</h3>
+            <div class="gold-text font-display">$26,800</div>
+          </div>
+        </div>
+        <div class="p-6">
+          <div class="text-[9px] tracking-[0.2em] uppercase text-[var(--gold)] mb-2">Ring · Platinum</div>
+          <h3 class="font-display text-lg text-[var(--text-bright)]">Eclipse I</h3>
+          <p class="text-[var(--text-muted)] text-xs mt-2 leading-relaxed">A suspended diamond cluster evoking the precise moment of totality. 1.8 ct total weight.</p>
+        </div>
+      </div>
+      <div class="reveal glass-card p-0 overflow-hidden rounded-sm" style="margin-top: 32px;">
+        <div class="jewel-card" style="height:300px;">
+          <div class="laser-line"></div>
+          <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=700&q=90&fit=crop" alt="Eclipse Earrings">
+          <div class="jewel-overlay">
+            <h3 class="font-display text-base">Eclipse II · Earrings</h3>
+            <div class="gold-text font-display">$18,400</div>
+          </div>
+        </div>
+        <div class="p-6">
+          <div class="text-[9px] tracking-[0.2em] uppercase text-[var(--gold)] mb-2">Earrings · 18K Gold</div>
+          <h3 class="font-display text-lg text-[var(--text-bright)]">Eclipse II</h3>
+          <p class="text-[var(--text-muted)] text-xs mt-2 leading-relaxed">Twin lunar arcs of pavé-set diamonds. Each constellation hand-matched for uniform brilliance.</p>
+        </div>
+      </div>
+      <div class="reveal glass-card p-0 overflow-hidden rounded-sm">
+        <div class="jewel-card" style="height:300px;">
+          <div class="laser-line"></div>
+          <img src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=700&q=90&fit=crop" alt="Eclipse Bracelet">
+          <div class="jewel-overlay">
+            <h3 class="font-display text-base">Eclipse III · Bracelet</h3>
+            <div class="gold-text font-display">$44,000</div>
+          </div>
+        </div>
+        <div class="p-6">
+          <div class="text-[9px] tracking-[0.2em] uppercase text-[var(--gold)] mb-2">Bracelet · Platinum</div>
+          <h3 class="font-display text-lg text-[var(--text-bright)]">Eclipse III</h3>
+          <p class="text-[var(--text-muted)] text-xs mt-2 leading-relaxed">Perpetual-motion hinged links in mirror-polished platinum. 3.4 ct round brilliants across 18 settings.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Gold line -->
+<div class="gold-line"></div>
+
+<!-- ═══════════════════════════════════════════ TESTIMONIALS ═══ -->
+<section id="testimonials" class="py-28 overflow-hidden" style="background: var(--charcoal-mid);">
+  <div class="mb-12 px-6">
+    <div class="max-w-screen-xl mx-auto reveal flex flex-col md:flex-row items-start md:items-end justify-between gap-4">
+      <div>
+        <div class="gold-badge mb-3">Client Voices</div>
+        <h2 class="font-display text-4xl text-[var(--text-bright)]">Elite <span class="gold-text">Testimonials</span></h2>
+      </div>
+      <p class="font-serif italic text-[var(--text-muted)]" style="font-size:1.05rem;">Trusted by royalty, industry leaders, and tastemakers worldwide.</p>
+    </div>
+  </div>
+
+  <!-- Marquee -->
+  <div class="marquee-wrapper">
+    <div class="marquee-track px-4" style="width: max-content;">
+      <!-- Cards duplicated for infinite loop -->
+      <div class="test-card"><div class="stars">★★★★★</div><p class="font-serif italic text-[var(--text-bright)] text-base mt-3 mb-4">"The Celestia ring exceeded every expectation. The craftsmanship is genuinely otherworldly — I have never seen light refract like that."</p><div class="text-[10px] tracking-[0.2em] uppercase text-[var(--gold)]">— Lady Charlotte W., London</div></div>
+      <div class="test-card"><div class="stars">★★★★★</div><p class="font-serif italic text-[var(--text-bright)] text-base mt-3 mb-4">"AURUM's bespoke service was a revelation. They designed my mother's anniversary piece with a precision that was truly moving."</p><div class="text-[10px] tracking-[0.2em] uppercase text-[var(--gold)]">— Dr. Priya S., Mumbai</div></div>
+      <div class="test-card"><div class="stars">★★★★★</div><p class="font-serif italic text-[var(--text-bright)] text-base mt-3 mb-4">"I have purchased from Graff, Bulgari, and Cartier. AURUM is in a different league. The technology behind the craft is astounding."</p><div class="text-[10px] tracking-[0.2em] uppercase text-[var(--gold)]">— Marco V., Milan</div></div>
+      <div class="test-card"><div class="stars">★★★★★</div><p class="font-serif italic text-[var(--text-bright)] text-base mt-3 mb-4">"My Eclipse bracelet arrived in a presentation case that itself felt like a work of art. AURUM understands what true luxury is."</p><div class="text-[10px] tracking-[0.2em] uppercase text-[var(--gold)]">— Sophie R., Paris</div></div>
+      <div class="test-card"><div class="stars">★★★★★</div><p class="font-serif italic text-[var(--text-bright)] text-base mt-3 mb-4">"They redesigned a family heirloom into something modern yet timeless. The emotional intelligence of this team is unparalleled."</p><div class="text-[10px] tracking-[0.2em] uppercase text-[var(--gold)]">— Yuki T., Tokyo</div></div>
+      <!-- Duplicate -->
+      <div class="test-card"><div class="stars">★★★★★</div><p class="font-serif italic text-[var(--text-bright)] text-base mt-3 mb-4">"The Celestia ring exceeded every expectation. The craftsmanship is genuinely otherworldly — I have never seen light refract like that."</p><div class="text-[10px] tracking-[0.2em] uppercase text-[var(--gold)]">— Lady Charlotte W., London</div></div>
+      <div class="test-card"><div class="stars">★★★★★</div><p class="font-serif italic text-[var(--text-bright)] text-base mt-3 mb-4">"AURUM's bespoke service was a revelation. They designed my mother's anniversary piece with a precision that was truly moving."</p><div class="text-[10px] tracking-[0.2em) uppercase text-[var(--gold)]">— Dr. Priya S., Mumbai</div></div>
+      <div class="test-card"><div class="stars">★★★★★</div><p class="font-serif italic text-[var(--text-bright)] text-base mt-3 mb-4">"I have purchased from Graff, Bulgari, and Cartier. AURUM is in a different league. The technology behind the craft is astounding."</p><div class="text-[10px] tracking-[0.2em] uppercase text-[var(--gold)]">— Marco V., Milan</div></div>
+      <div class="test-card"><div class="stars">★★★★★</div><p class="font-serif italic text-[var(--text-bright)] text-base mt-3 mb-4">"My Eclipse bracelet arrived in a presentation case that itself felt like a work of art. AURUM understands what true luxury is."</p><div class="text-[10px] tracking-[0.2em] uppercase text-[var(--gold)]">— Sophie R., Paris</div></div>
+      <div class="test-card"><div class="stars">★★★★★</div><p class="font-serif italic text-[var(--text-bright)] text-base mt-3 mb-4">"They redesigned a family heirloom into something modern yet timeless. The emotional intelligence of this team is unparalleled."</p><div class="text-[10px] tracking-[0.2em] uppercase text-[var(--gold)]">— Yuki T., Tokyo</div></div>
+    </div>
+  </div>
+
+  <!-- Instagram lifestyle grid -->
+  <div class="mt-10 marquee-wrapper">
+    <div class="insta-track px-4" style="width: max-content;">
+      <div class="insta-card"><img src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=400&q=85&fit=crop" alt="lifestyle"></div>
+      <div class="insta-card"><img src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=400&q=85&fit=crop" alt="lifestyle"></div>
+      <div class="insta-card"><img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400&q=85&fit=crop" alt="lifestyle"></div>
+      <div class="insta-card"><img src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=400&q=85&fit=crop" alt="lifestyle"></div>
+      <div class="insta-card"><img src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=400&q=85&fit=crop" alt="lifestyle"></div>
+      <div class="insta-card"><img src="https://images.unsplash.com/photo-1573408301185-9519f94816b4?w=400&q=85&fit=crop" alt="lifestyle"></div>
+      <div class="insta-card"><img src="https://images.unsplash.com/photo-1596944924616-7b38e7cfac36?w=400&q=85&fit=crop" alt="lifestyle"></div>
+      <div class="insta-card"><img src="https://images.unsplash.com/photo-1506630448388-4e683c67ddb0?w=400&q=85&fit=crop" alt="lifestyle"></div>
+      <!-- Duplicate -->
+      <div class="insta-card"><img src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=400&q=85&fit=crop" alt="lifestyle"></div>
+      <div class="insta-card"><img src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=400&q=85&fit=crop" alt="lifestyle"></div>
+      <div class="insta-card"><img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400&q=85&fit=crop" alt="lifestyle"></div>
+      <div class="insta-card"><img src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=400&q=85&fit=crop" alt="lifestyle"></div>
+      <div class="insta-card"><img src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=400&q=85&fit=crop" alt="lifestyle"></div>
+      <div class="insta-card"><img src="https://images.unsplash.com/photo-1573408301185-9519f94816b4?w=400&q=85&fit=crop" alt="lifestyle"></div>
+      <div class="insta-card"><img src="https://images.unsplash.com/photo-1596944924616-7b38e7cfac36?w=400&q=85&fit=crop" alt="lifestyle"></div>
+      <div class="insta-card"><img src="https://images.unsplash.com/photo-1506630448388-4e683c67ddb0?w=400&q=85&fit=crop" alt="lifestyle"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Gold line -->
+<div class="gold-line"></div>
+
+<!-- ═══════════════════════════════════════════ PROCESS ═══ -->
+<section class="py-28 bg-[var(--obsidian)]">
+  <div class="max-w-screen-xl mx-auto px-6">
+    <div class="reveal text-center mb-16">
+      <div class="gold-badge mx-auto inline-block mb-4">Our Method</div>
+      <h2 class="font-display text-4xl md:text-5xl text-[var(--text-bright)]">Crafted in <span class="gold-text">Four Acts</span></h2>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div class="reveal glass-card p-8 text-center space-y-4">
+        <div class="w-12 h-12 mx-auto rounded-full border border-[rgba(212,175,55,0.3)] flex items-center justify-center text-[var(--gold)] font-display text-lg">I</div>
+        <h3 class="font-display text-sm text-[var(--text-bright)]">Concept</h3>
+        <p class="text-[10px] leading-relaxed text-[var(--text-muted)]">Every commission begins with an intimate consultation — translating emotion into geometry.</p>
+      </div>
+      <div class="reveal glass-card p-8 text-center space-y-4" style="margin-top: 20px;">
+        <div class="w-12 h-12 mx-auto rounded-full border border-[rgba(212,175,55,0.3)] flex items-center justify-center text-[var(--gold)] font-display text-lg">II</div>
+        <h3 class="font-display text-sm text-[var(--text-bright)]">CAD Rendering</h3>
+        <p class="text-[10px] leading-relaxed text-[var(--text-muted)]">Precision 3D modelling with micron-level tolerances before a single gram of metal is touched.</p>
+      </div>
+      <div class="reveal glass-card p-8 text-center space-y-4">
+        <div class="w-12 h-12 mx-auto rounded-full border border-[rgba(212,175,55,0.3)] flex items-center justify-center text-[var(--gold)] font-display text-lg">III</div>
+        <h3 class="font-display text-sm text-[var(--text-bright)]">Atelier Casting</h3>
+        <p class="text-[10px] leading-relaxed text-[var(--text-muted)]">Master craftsmen pour, forge, and finish each piece by hand in our Geneva workshop.</p>
+      </div>
+      <div class="reveal glass-card p-8 text-center space-y-4" style="margin-top: 20px;">
+        <div class="w-12 h-12 mx-auto rounded-full border border-[rgba(212,175,55,0.3)] flex items-center justify-center text-[var(--gold)] font-display text-lg">IV</div>
+        <h3 class="font-display text-sm text-[var(--text-bright)]">GIA Certification</h3>
+        <p class="text-[10px] leading-relaxed text-[var(--text-muted)]">Independent grading and hallmarking guarantee provenance, quality, and resale value for life.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ FOOTER ═══ -->
+<footer id="footer" class="relative overflow-hidden" style="background: var(--charcoal);">
+  <div class="gold-line"></div>
+  <!-- Glow -->
+  <div style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:600px;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,0.5),transparent);"></div>
+  <div style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:300px;height:200px;background:radial-gradient(ellipse,rgba(212,175,55,0.05) 0%,transparent 70%);pointer-events:none;"></div>
+
+  <div class="max-w-screen-xl mx-auto px-6 pt-20 pb-10 relative z-10">
+
+    <!-- Newsletter -->
+    <div class="reveal mb-20 grid md:grid-cols-2 gap-12 items-center border border-[rgba(212,175,55,0.1)] p-10 rounded-sm" style="background:rgba(20,20,22,0.5);">
+      <div>
+        <div class="gold-badge mb-4">Private Circle</div>
+        <h3 class="font-display text-3xl text-[var(--text-bright)]">Enter the <span class="gold-text">Inner Sanctum</span></h3>
+        <p class="font-serif italic text-[var(--text-muted)] mt-3">First access to new collections, private viewings, and bespoke commission windows.</p>
+      </div>
+      <div class="flex gap-0">
+        <input type="email" class="glow-input flex-1" placeholder="Your email address">
+        <button class="cta-btn whitespace-nowrap" style="border-radius:0;border-left:none;"><span>Join</span></button>
+      </div>
+    </div>
+
+    <!-- Footer columns -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-10 pb-12 border-b border-[rgba(212,175,55,0.08)]">
+      <div class="col-span-2 md:col-span-1">
+        <div class="flex items-center gap-3 mb-6">
+          <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+            <polygon points="14,1 27,7.5 27,20.5 14,27 1,20.5 1,7.5" stroke="#D4AF37" stroke-width="1" fill="none"/>
+            <circle cx="14" cy="14" r="2" fill="#D4AF37"/>
+          </svg>
+          <span class="font-display text-lg tracking-[0.3em] gold-text font-semibold">AURUM</span>
+        </div>
+        <p class="text-[var(--text-muted)] text-xs leading-relaxed">Where technology elevates heritage. Crafted in Geneva since 2008.</p>
+        <div class="flex gap-4 mt-6">
+          <a href="#" class="w-8 h-8 border border-[rgba(212,175,55,0.2)] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--gold)] hover:border-[var(--gold)] transition-all cursor-none">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </a>
+          <a href="#" class="w-8 h-8 border border-[rgba(212,175,55,0.2)] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--gold)] hover:border-[var(--gold)] transition-all cursor-none">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <div class="text-[9px] tracking-[0.25em] uppercase text-[var(--gold)] mb-5">Collections</div>
+        <ul class="space-y-3 text-xs text-[var(--text-muted)]">
+          <li><a href="#" class="hover:text-[var(--gold)] transition-colors cursor-none">Engagement Rings</a></li>
+          <li><a href="#" class="hover:text-[var(--gold)] transition-colors cursor-none">Diamond Bracelets</a></li>
+          <li><a href="#" class="hover:text-[var(--gold)] transition-colors cursor-none">Fine Necklaces</a></li>
+          <li><a href="#" class="hover:text-[var(--gold)] transition-colors cursor-none">Statement Earrings</a></li>
+          <li><a href="#" class="hover:text-[var(--gold)] transition-colors cursor-none">Bespoke Services</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="text-[9px] tracking-[0.25em] uppercase text-[var(--gold)] mb-5">The House</div>
+        <ul class="space-y-3 text-xs text-[var(--text-muted)]">
+          <li><a href="#" class="hover:text-[var(--gold)] transition-colors cursor-none">Our Heritage</a></li>
+          <li><a href="#" class="hover:text-[var(--gold)] transition-colors cursor-none">Master Craftsmen</a></li>
+          <li><a href="#" class="hover:text-[var(--gold)] transition-colors cursor-none">Sustainability Pledge</a></li>
+          <li><a href="#" class="hover:text-[var(--gold)] transition-colors cursor-none">Press & Awards</a></li>
+          <li><a href="#" class="hover:text-[var(--gold)] transition-colors cursor-none">Careers</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="text-[9px] tracking-[0.25em] uppercase text-[var(--gold)] mb-5">Client Services</div>
+        <ul class="space-y-3 text-xs text-[var(--text-muted)]">
+          <li><a href="#" class="hover:text-[var(--gold)] transition-colors cursor-none">Private Appointments</a></li>
+          <li><a href="#" class="hover:text-[var(--gold)] transition-colors cursor-none">Worldwide Shipping</a></li>
+          <li><a href="#" class="hover:text-[var(--gold)] transition-colors cursor-none">Lifetime Guarantee</a></li>
+          <li><a href="#" class="hover:text-[var(--gold)] transition-colors cursor-none">Resizing & Repairs</a></li>
+          <li><a href="#" class="hover:text-[var(--gold)] transition-colors cursor-none">Appraisal Services</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="flex flex-col md:flex-row justify-between items-center gap-4 pt-8">
+      <p class="text-[10px] text-[var(--text-muted)] tracking-[0.1em]">© 2025 AURUM Atelier SA, Geneva. All rights reserved.</p>
+      <div class="flex gap-6 text-[10px] text-[var(--text-muted)] tracking-[0.1em]">
+        <a href="#" class="hover:text-[var(--gold)] transition-colors cursor-none">Privacy</a>
+        <a href="#" class="hover:text-[var(--gold)] transition-colors cursor-none">Terms</a>
+        <a href="#" class="hover:text-[var(--gold)] transition-colors cursor-none">Cookies</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════ SCRIPTS ═══ -->
+<script>
+// ─── CURSOR ───────────────────────────────────────────────
+const ring = document.getElementById('cursor-ring');
+const dot = document.getElementById('cursor-dot');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+});
+
+function animateCursor() {
+  rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+document.querySelectorAll('a, button, .jewel-card, .metal-btn').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    ring.style.width = '56px'; ring.style.height = '56px';
+    ring.style.borderColor = 'rgba(212,175,55,0.9)';
+  });
+  el.addEventListener('mouseleave', () => {
+    ring.style.width = '36px'; ring.style.height = '36px';
+    ring.style.borderColor = 'var(--gold)';
+  });
+});
+
+// ─── NAVBAR SHRINK ────────────────────────────────────────
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ─── GSAP SETUP ───────────────────────────────────────────
+gsap.registerPlugin(ScrollTrigger);
+
+// Hero scan line
+gsap.to('#hero-scan', {
+  top: '100%', duration: 3, repeat: -1, ease: 'none', delay: 0.5
+});
+
+// Entrance stagger
+gsap.fromTo('#hero-eyebrow', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1, ease: 'power3.out', delay: 0.3 });
+gsap.fromTo('#hero-title', { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out', delay: 0.5 });
+gsap.fromTo('#hero-sub', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1, ease: 'power3.out', delay: 0.8 });
+gsap.fromTo('#hero-cta', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', delay: 1.0 });
+gsap.fromTo('#hero-stats', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', delay: 1.2 });
+gsap.fromTo('#hero-image', { opacity: 0, x: 60, scale: 0.95 }, { opacity: 1, x: 0, scale: 1, duration: 1.4, ease: 'power3.out', delay: 0.4 });
+
+// Floating hero image subtle idle
+gsap.to('#hero-image', { y: -12, duration: 4, repeat: -1, yoyo: true, ease: 'power1.inOut' });
+
+// Scroll-triggered reveals
+gsap.utils.toArray('.reveal').forEach((el, i) => {
+  gsap.fromTo(el,
+    { opacity: 0, y: 50 },
+    {
+      opacity: 1, y: 0,
+      duration: 1,
+      ease: 'power3.out',
+      delay: (i % 3) * 0.12,
+      scrollTrigger: {
+        trigger: el,
+        start: 'top 85%',
+        toggleActions: 'play none none none'
+      }
+    }
+  );
+});
+
+// Parallax on gallery images
+gsap.utils.toArray('.jewel-card img').forEach(img => {
+  gsap.to(img, {
+    yPercent: -8,
+    ease: 'none',
+    scrollTrigger: {
+      trigger: img,
+      start: 'top bottom',
+      end: 'bottom top',
+      scrub: 1.5
+    }
+  });
+});
+
+// ─── METAL CUSTOMIZER ─────────────────────────────────────
+function setMetal(btn, label, purity, tintColor) {
+  document.querySelectorAll('.metal-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('metal-label').textContent = label;
+  document.getElementById('metal-purity').textContent = purity;
+  const tint = document.getElementById('metal-tint');
+  gsap.to(tint, {
+    opacity: tintColor === 'rgba(200,210,220,0.25)' ? 0 : 1,
+    duration: 0.8,
+    ease: 'power2.inOut',
+    onStart() { tint.style.background = tintColor; }
+  });
+}
+
+// ─── SMOOTH SCROLL ────────────────────────────────────────
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      gsap.to(window, { scrollTo: { y: target, offsetY: 80 }, duration: 1.2, ease: 'power3.inOut' });
+    }
+  });
+});
+</script>
+
+<!-- GSAP ScrollTo plugin polyfill (simple) -->
+<script>
+// Lightweight scrollTo since we don't have the plugin
+gsap.registerPlugin({
+  name: 'scrollTo',
+  init(target, vars) { this.target = typeof vars.y === 'number' ? vars.y : vars.y.offsetTop - (vars.offsetY || 0); },
+  render(progress, data) { window.scrollTo(0, data.start + (data.target - data.start) * progress); },
+  kill() {}
+});
+
+// Reinitialize smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      const start = window.scrollY;
+      const end = target.getBoundingClientRect().top + start - 80;
+      const startTime = performance.now();
+      const duration = 1200;
+      function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const ease = progress < 0.5 ? 4*progress*progress*progress : 1 - Math.pow(-2*progress+2, 3)/2;
+        window.scrollTo(0, start + (end - start) * ease);
+        if (progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+  });
+});
+</script>
+</body>
+</html>
